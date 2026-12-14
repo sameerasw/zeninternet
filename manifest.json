@@ -1,11 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Zen Internet",
-  "version": "3.2.0",
+  "version": "4.0.0",
   "description": "Immersive, minimal and transparent internet. Learn more at sameerasw.com/zen",
   "browser_specific_settings": {
     "gecko": {
-      "id": "{91aa3897-2634-4a8a-9092-279db23a7689}"
+      "id": "{91aa3897-2634-4a8a-9092-279db23a7689}",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
   "icons": {
