@@ -1,18 +1,21 @@
 {
   "manifest_version": 3,
   "name": "Zen Internet",
-  "version": "3.2.0",
+  "version": "4.0.0",
   "description": "Immersive, minimal and transparent internet. Learn more at sameerasw.com/zen",
   "browser_specific_settings": {
     "gecko": {
-      "id": "{91aa3897-2634-4a8a-9092-279db23a7689}"
+      "id": "{91aa3897-2634-4a8a-9092-279db23a7689}",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
   "icons": {
     "48": "assets/images/logo_48.png",
     "96": "assets/images/logo_96.png"
   },
-  "permissions": ["activeTab", "storage", "tabs", "webNavigation", "alarms"],
+  "permissions": ["activeTab", "storage", "tabs", "webNavigation", "alarms", "unlimitedStorage"],
   "host_permissions": ["<all_urls>"],
   "action": {
     "default_popup": "popup/popup.html",
@@ -25,14 +28,24 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["shared/polyfill.js", "content-script.js"],
+      "js": [
+        "shared/polyfill.js",
+        "shared/wallpaper.js",
+        "wallpaper-content.js",
+        "content-script.js"
+      ],
       "run_at": "document_start",
       "all_frames": false
     }
   ],
   "background": {
     "service_worker": "background-wrapper.js",
-    "scripts": ["shared/polyfill.js", "background.js"]
+    "scripts": [
+      "shared/polyfill.js",
+      "shared/wallpaper.js",
+      "wallpaper-background.js",
+      "background.js"
+    ]
   },
   "web_accessible_resources": [
     {

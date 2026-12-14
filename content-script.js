@@ -607,10 +607,14 @@
     }
     if (message.action === "applyStyles") {
       applyStyles(message.css);
+      if (typeof message.wallpaper === "boolean") {
+        zenWallpaper.setVisible(message.wallpaper);
+      }
       return Promise.resolve({ success: true });
     }
     if (message.action === "removeStyles") {
       removeStyles();
+      zenWallpaper.setVisible(false);
       return Promise.resolve({ success: true });
     }
     if (message.action === "showToast") {

@@ -170,6 +170,10 @@ document.addEventListener("DOMContentLoaded", function () {
         dataToKeep[STYLES_MAPPING_KEY] = allData[STYLES_MAPPING_KEY];
       }
 
+      if (allData.wallpaperSettings) {
+        dataToKeep.wallpaperSettings = allData.wallpaperSettings;
+      }
+
       await browser.storage.local.clear();
       await browser.storage.local.set(dataToKeep);
       loadAllData();
@@ -317,6 +321,10 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       }
 
+      if (allData.wallpaperSettings) {
+        settingsToBackup.wallpaperSettings = allData.wallpaperSettings;
+      }
+
       const userMappingData = allData[USER_STYLES_MAPPING_KEY] || { mapping: {} };
       settingsToBackup.userMappings = userMappingData;
 
@@ -385,6 +393,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 importData.settings[REPOSITORY_URL_KEY] ||
                 DEFAULT_REPOSITORY_URL,
             };
+
+            if (importData.settings.wallpaperSettings) {
+              importOperations.wallpaperSettings =
+                importData.settings.wallpaperSettings;
+            }
 
             if (importData.siteSettings) {
               for (const [key, value] of Object.entries(

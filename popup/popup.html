@@ -156,6 +156,75 @@
         </button>
       </div>
 
+      <!-- Wallpaper Section -->
+      <div class="wallpaper-section">
+        <div class="expanded-section">
+          <button class="collapsible-button" id="toggle-wallpaper">
+            <span>Wallpaper</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div id="wallpaper-content" class="wallpaper-container collapsed">
+            <div class="toggle-container">
+              <label class="toggle-switch">
+                <input type="checkbox" id="wallpaper-enabled">
+                <span class="slider round"></span>
+              </label>
+              <span class="toggle-label">Enable Wallpaper</span>
+              <span class="help-icon"
+                title="Shows a wallpaper behind themed websites. It is hidden wherever transparency is off.">?</span>
+            </div>
+
+            <div id="wallpaper-notice" class="warning" hidden>
+              Hidden because transparency is off.
+              <button id="wallpaper-enable-transparency" class="action-button secondary">Turn transparency on</button>
+            </div>
+
+            <div id="wallpaper-options" class="wallpaper-options" hidden>
+              <div class="wallpaper-row">
+                <span>Source</span>
+                <div class="wallpaper-segments">
+                  <label><input type="radio" name="wallpaper-source" value="unsplash"><span>Curated</span></label>
+                  <label><input type="radio" name="wallpaper-source" value="bing"><span>Bing</span></label>
+                  <label><input type="radio" name="wallpaper-source" value="custom"><span>Custom</span></label>
+                </div>
+              </div>
+              <div class="wallpaper-row" id="wallpaper-resolution-row">
+                <span>Resolution</span>
+                <div class="wallpaper-segments">
+                  <label><input type="radio" name="wallpaper-resolution" value="1920x1080"><span>Native</span></label>
+                  <label><input type="radio" name="wallpaper-resolution" value="UHD"><span>Max</span></label>
+                </div>
+              </div>
+
+              <div id="wallpaper-preview" class="wallpaper-preview">
+                <img id="wallpaper-preview-image" alt="Wallpaper preview" hidden>
+                <div id="wallpaper-preview-tint"></div>
+                <span id="wallpaper-preview-placeholder"></span>
+              </div>
+              <div id="wallpaper-credit" class="wallpaper-credit"></div>
+
+              <div class="wallpaper-row">
+                <label for="wallpaper-blur">Blur</label>
+                <input type="range" id="wallpaper-blur" min="0" max="50" value="0">
+                <span id="wallpaper-blur-value" class="wallpaper-blur-value"></span>
+              </div>
+              <div class="wallpaper-row">
+                <label for="wallpaper-tint">Tint</label>
+                <input type="range" id="wallpaper-tint" min="0" max="80" value="20">
+                <span id="wallpaper-tint-value" class="wallpaper-blur-value"></span>
+              </div>
+
+              <button id="wallpaper-choose" class="action-button secondary" hidden>
+                <i class="fas fa-image"></i> Choose Image
+              </button>
+              <button id="wallpaper-check-now" class="action-button secondary">
+                <i class="fas fa-sync-alt"></i> Check Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- FAQ Section -->
       <div class="faq-section">
         <div class="expanded-section">
@@ -425,8 +494,10 @@
   </div>
 
   <script src="../shared/polyfill.js"></script>
+  <script src="../shared/wallpaper.js"></script>
   <script src="welcome.js"></script>
   <script src="popup.js"></script>
+  <script src="wallpaper.js"></script>
 </body>
 
 </html>
