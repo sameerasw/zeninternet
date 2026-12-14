@@ -1761,3 +1761,11 @@ input:checked + .slider:before {
 #wallpaper-check-now[hidden] {
   display: none;
 }
+
+#wallpaper-notice[hidden] {
+  display: none;
+}
+
+#wallpaper-notice button {
+  margin-top: 6px;
+}

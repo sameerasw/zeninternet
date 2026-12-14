@@ -362,20 +362,12 @@ browser.runtime.onMessage.addListener(async (message, sender) => {
       const css = await getStylesForHostname(normalizedHostname, settings);
 
       if (css) {
-        const stylingState = await shouldApplyStyling(message.hostname);
-        const fallbackData = await browser.storage.local.get(
-          FALLBACK_BACKGROUND_KEY
-        );
-        const hasFallbackBackground = (
-          fallbackData[FALLBACK_BACKGROUND_KEY] || []
-        ).includes(normalizedHostname);
-
         browser.tabs
           .sendMessage(sender.tab.id, {
             action: "applyStyles",
             css: css,
-            wallpaper: stylingState.shouldApply && !hasFallbackBackground,
           })
+          .then(() => applyCSSToTab(sender.tab))
           .catch((err) => {
             if (logging) console.log("Failed to send immediate CSS:", err);
           });
@@ -744,9 +736,16 @@ async function applyCSS(tabId, hostname, features) {
   const siteData = await browser.storage.local.get(siteKey);
   const featureSettings = siteData[siteKey] || {};
 
-  const wallpaperSettings = await getWallpaperSettings();
-  const isTransparencyOff =
-    globalSettings.disableTransparency && !wallpaperSettings.enabled;
+  const transparencyFeatures = Object.keys(features).filter((feature) =>
+    feature.toLowerCase().includes("transparency")
+  );
+  const isSiteTransparencyOff =
+    transparencyFeatures.length > 0 &&
+    transparencyFeatures.every((feature) => featureSettings[feature] === false);
+  const showWallpaper =
+    !hasFallbackBackground &&
+    !globalSettings.disableTransparency &&
+    !isSiteTransparencyOff;
 
   let combinedCSS = "";
 
@@ -759,7 +758,7 @@ async function applyCSS(tabId, hostname, features) {
 
     if (
       isTransparencyFeature &&
-      (isTransparencyOff || hasFallbackBackground)
+      (globalSettings.disableTransparency || hasFallbackBackground)
     ) {
       continue;
     }
@@ -807,7 +806,7 @@ html{
     await browser.tabs.sendMessage(tabId, {
       action: "applyStyles",
       css: combinedCSS,
-      wallpaper: !hasFallbackBackground,
+      wallpaper: showWallpaper,
     }).catch((e) => {});
   } else {
     browser.tabs.sendMessage(tabId, { action: "removeStyles" }).catch(() => {});
@@ -855,7 +854,6 @@ browser.storage.onChanged.addListener((changes, areaName) => {
     }
 
     const isRelevantChange =
-      wallpaperChange?.oldValue?.enabled !== wallpaperChange?.newValue?.enabled ||
       changes[BROWSER_STORAGE_KEY] ||
       changes[SKIP_THEMING_KEY] ||
       changes[SKIP_FORCE_THEMING_KEY] ||

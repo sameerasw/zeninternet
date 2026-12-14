@@ -19,6 +19,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const tintValue = $("wallpaper-tint-value");
   const tintLayer = $("wallpaper-preview-tint");
 
+  const notice = $("wallpaper-notice");
+  const transparencyButton = $("wallpaper-enable-transparency");
+  const ZEN_SETTINGS_KEY = "transparentZenSettings";
+
   let settings = await getWallpaperSettings();
   let saveTimer = null;
 
@@ -27,6 +31,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   function save(changes) {
     settings = { ...settings, ...changes };
     return browser.storage.local.set({ [WALLPAPER_SETTINGS_KEY]: settings });
+  }
+
+  async function getZenSettings() {
+    const data = await browser.storage.local.get(ZEN_SETTINGS_KEY);
+    return data[ZEN_SETTINGS_KEY] || {};
+  }
+
+  async function enableTransparency() {
+    const zen = await getZenSettings();
+    if (!zen.disableTransparency) return;
+    await browser.storage.local.set({
+      [ZEN_SETTINGS_KEY]: { ...zen, disableTransparency: false },
+    });
+  }
+
+  async function renderNotice() {
+    const zen = await getZenSettings();
+    notice.hidden = !settings.enabled || !zen.disableTransparency;
   }
 
   function link(text, href) {
@@ -105,6 +127,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     checkButton.hidden = settings.source === "custom";
     blurSlider.value = settings.blur;
     tintSlider.value = settings.tint;
+    renderNotice();
     renderImage();
   }
 
@@ -115,6 +138,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   enabledToggle.addEventListener("change", async () => {
+    if (enabledToggle.checked) await enableTransparency();
     await save({ enabled: enabledToggle.checked });
     renderControls();
   });
@@ -150,6 +174,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveSliders();
   });
 
+  transparencyButton.addEventListener("click", enableTransparency);
+
   chooseButton.addEventListener("click", () => {
     browser.tabs.create({
       url: browser.runtime.getURL("popup/custom-image.html"),
@@ -166,6 +192,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   browser.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
+    if (changes[ZEN_SETTINGS_KEY]) renderNotice();
     const next = changes[WALLPAPER_SETTINGS_KEY]?.newValue;
     if (
       next &&
