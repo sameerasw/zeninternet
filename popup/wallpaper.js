@@ -14,6 +14,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const blurSlider = $("wallpaper-blur");
   const blurValue = $("wallpaper-blur-value");
   const checkButton = $("wallpaper-check-now");
+  const tintSlider = $("wallpaper-tint");
+  const tintValue = $("wallpaper-tint-value");
+  const tintLayer = $("wallpaper-preview-tint");
 
   let settings = await getWallpaperSettings();
   let saveTimer = null;
@@ -41,6 +44,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       (Number(blurSlider.value) * preview.clientWidth) / window.screen.width;
     previewImage.style.filter = radius ? `blur(${radius}px)` : "none";
     previewImage.style.transform = `scale(${1 + radius / 40})`;
+  }
+
+  function renderTint() {
+    tintValue.textContent = `${tintSlider.value}%`;
+    tintLayer.style.opacity = previewImage.hidden ? 0 : tintSlider.value / 100;
   }
 
   function renderCredit(meta) {
@@ -75,6 +83,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (image && previewImage.src !== image) previewImage.src = image;
     renderCredit(meta);
     renderBlur();
+    renderTint();
   }
 
   function renderControls() {
@@ -86,6 +95,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
     resolutionRow.hidden = settings.source !== "bing";
     blurSlider.value = settings.blur;
+    tintSlider.value = settings.tint;
     renderImage();
   }
 
@@ -111,10 +121,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     input.addEventListener("change", () => save({ bingResolution: input.value }))
   );
 
+  function saveSliders() {
+    saveTimer ??= setTimeout(() => {
+      saveTimer = null;
+      save({
+        blur: Number(blurSlider.value),
+        tint: Number(tintSlider.value),
+      });
+    }, 80);
+  }
+
   blurSlider.addEventListener("input", () => {
     renderBlur();
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => save({ blur: Number(blurSlider.value) }), 100);
+    saveSliders();
+  });
+
+  tintSlider.addEventListener("input", () => {
+    renderTint();
+    saveSliders();
   });
 
   checkButton.addEventListener("click", async () => {

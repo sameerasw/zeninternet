@@ -1716,6 +1716,7 @@ input:checked + .slider:before {
 }
 
 .wallpaper-preview {
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   display: flex;
@@ -1741,4 +1742,17 @@ input:checked + .slider:before {
 
 .wallpaper-credit a {
   color: var(--accent-color);
+}
+
+#wallpaper-preview-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: rgb(17, 17, 17);
+}
+
+@media (prefers-color-scheme: light) {
+  #wallpaper-preview-tint {
+    background-color: rgb(255, 255, 255);
+  }
 }

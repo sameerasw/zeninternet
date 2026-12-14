@@ -192,6 +192,7 @@
 
               <div id="wallpaper-preview" class="wallpaper-preview">
                 <img id="wallpaper-preview-image" alt="Wallpaper preview" hidden>
+                <div id="wallpaper-preview-tint"></div>
                 <span id="wallpaper-preview-placeholder"></span>
               </div>
               <div id="wallpaper-credit" class="wallpaper-credit"></div>
@@ -200,6 +201,11 @@
                 <label for="wallpaper-blur">Blur</label>
                 <input type="range" id="wallpaper-blur" min="0" max="50" value="0">
                 <span id="wallpaper-blur-value" class="wallpaper-blur-value"></span>
+              </div>
+              <div class="wallpaper-row">
+                <label for="wallpaper-tint">Tint</label>
+                <input type="range" id="wallpaper-tint" min="0" max="80" value="20">
+                <span id="wallpaper-tint-value" class="wallpaper-blur-value"></span>
               </div>
 
               <button id="wallpaper-check-now" class="action-button secondary">

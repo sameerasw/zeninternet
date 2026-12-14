@@ -1,20 +1,24 @@
 const zenWallpaper = (() => {
   const CANVAS_ID = "zeninternet-wallpaper";
-  const MAX_WIDTH = 2560;
+  const lightScheme = window.matchMedia("(prefers-color-scheme: light)");
   let canvas = null;
   let observer = null;
   let wanted = false;
-  let renderToken = 0;
+  let busy = false;
+  let dirty = false;
+  let incoming = null;
   let bitmap = null;
-  let bitmapSource = null;
+  let shown = null;
 
   function remove() {
     observer?.disconnect();
     observer = null;
     canvas?.remove();
     canvas = null;
+    bitmap?.close();
     bitmap = null;
-    bitmapSource = null;
+    shown = null;
+    incoming = null;
   }
 
   function decode(dataUrl) {
@@ -52,79 +56,86 @@ const zenWallpaper = (() => {
     return el;
   }
 
-  function draw(blur) {
-    const shownWidth = Math.max(
-      window.innerWidth,
-      (window.innerHeight * bitmap.width) / bitmap.height,
-      1
-    );
-    const downscale = Math.max(0.2, 4 / (4 + blur));
-    const width = Math.round(Math.min(bitmap.width, MAX_WIDTH) * downscale);
-    const height = Math.round((width * bitmap.height) / bitmap.width);
-    const radius = (blur * width) / shownWidth;
-
-    canvas.width = width;
-    canvas.height = height;
+  function draw(tint) {
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
     const context = canvas.getContext("2d");
-    context.filter = radius ? `blur(${radius}px)` : "none";
-    const overscan = radius * 2;
-    context.drawImage(
-      bitmap,
-      -overscan,
-      -overscan,
-      width + overscan * 2,
-      height + overscan * 2
-    );
+    context.drawImage(bitmap, 0, 0);
+    if (!tint) return;
+    const shade = lightScheme.matches ? "255, 255, 255" : "17, 17, 17";
+    context.fillStyle = `rgba(${shade}, ${tint / 100})`;
+    context.fillRect(0, 0, canvas.width, canvas.height);
   }
 
-  async function render() {
-    const token = ++renderToken;
-    try {
-      if (!wanted) return remove();
+  async function loadBitmap(source) {
+    let next = incoming;
+    incoming = null;
+    if (next?.source !== source) {
+      if (shown?.source === source) return;
+      const data = await browser.storage.local.get(WALLPAPER_RENDER_KEY);
+      next = data[WALLPAPER_RENDER_KEY];
+    }
+    if (next?.source !== source) return;
+    if (shown?.source === source && shown.variant === next.variant) return;
 
-      const settings = await getWallpaperSettings();
-      if (token !== renderToken) return;
-      if (!settings.enabled) return remove();
+    const decoded = await decode(next.image);
+    bitmap?.close();
+    bitmap = decoded;
+    shown = { source, variant: next.variant };
+  }
 
-      if (bitmapSource !== settings.source) {
-        const key = wallpaperImageKey(settings.source);
-        const data = await browser.storage.local.get(key);
-        if (token !== renderToken) return;
-        if (!data[key]) return remove();
+  async function paint() {
+    if (!wanted) return remove();
 
-        const decoded = await decode(data[key]);
-        if (token !== renderToken) return;
-        bitmap = decoded;
-        bitmapSource = settings.source;
-      }
+    const settings = await getWallpaperSettings();
+    if (!settings.enabled) return remove();
 
-      if (!canvas) {
-        document.getElementById(CANVAS_ID)?.remove();
-        canvas = createCanvas();
-      }
-      draw(settings.blur);
+    await loadBitmap(settings.source);
+    if (!wanted) return remove();
+    if (!bitmap) return;
 
-      const root = document.documentElement;
-      if (!canvas.isConnected) root.appendChild(canvas);
-      if (!observer) {
-        observer = new MutationObserver(() => {
-          if (canvas && !canvas.isConnected) {
-            document.documentElement.appendChild(canvas);
-          }
-        });
-        observer.observe(root, { childList: true });
-      }
-    } catch (error) {
-      remove();
+    if (!canvas) {
+      document.getElementById(CANVAS_ID)?.remove();
+      canvas = createCanvas();
+    }
+    draw(settings.tint);
+
+    const root = document.documentElement;
+    if (!canvas.isConnected) root.appendChild(canvas);
+    if (!observer) {
+      observer = new MutationObserver(() => {
+        if (canvas && !canvas.isConnected) {
+          document.documentElement.appendChild(canvas);
+        }
+      });
+      observer.observe(root, { childList: true });
     }
   }
 
+  async function render() {
+    dirty = true;
+    if (busy) return;
+    busy = true;
+    while (dirty) {
+      dirty = false;
+      try {
+        await paint();
+      } catch (error) {
+        remove();
+      }
+    }
+    busy = false;
+  }
+
+  lightScheme.addEventListener("change", () => {
+    if (wanted) render();
+  });
+
   browser.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local" || !wanted) return;
-    const isMissingImageHere =
-      !canvas &&
-      Object.keys(changes).some((key) => key.startsWith("wallpaperImage."));
-    if (changes[WALLPAPER_SETTINGS_KEY] || isMissingImageHere) {
+    const rendered = changes[WALLPAPER_RENDER_KEY];
+    if (rendered) incoming = rendered.newValue;
+    if (changes[WALLPAPER_SETTINGS_KEY] || rendered) {
       render();
     }
   });
