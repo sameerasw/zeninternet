@@ -20,6 +20,9 @@ A prettier Internet in Zen and Firefox.
     <img width="45%" alt="image" src="https://github.com/user-attachments/assets/3086e330-df6e-4164-b4cd-ae102ebe7a4f" />
 </p>
 
+<img width="1280" height="720" alt="preview" src="https://github.com/user-attachments/assets/d311aa1d-ad61-4274-a3da-f8e5de4fc49b" />
+
+
 ## [Guide](https://www.sameerasw.com/zen)
 
 ## Bug Reporting 🐛
