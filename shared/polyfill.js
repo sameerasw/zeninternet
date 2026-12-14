@@ -51,6 +51,7 @@ if (typeof root.browser === "undefined" && typeof root.chrome !== "undefined") {
             sendMessage: wrapPromise(c.tabs?.sendMessage, c.tabs),
             create: wrapPromise(c.tabs?.create, c.tabs),
             reload: wrapPromise(c.tabs?.reload, c.tabs),
+            onCreated: wrapEvent(c.tabs?.onCreated),
             onUpdated: wrapEvent(c.tabs?.onUpdated),
             onActivated: wrapEvent(c.tabs?.onActivated),
         },

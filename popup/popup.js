@@ -193,6 +193,14 @@ new (class ExtensionPopup {
 
     browser.storage.onChanged.addListener((changes, areaName) => {
       if (areaName === "local") {
+        const wallpaperChange = changes[WALLPAPER_SETTINGS_KEY];
+        if (
+          wallpaperChange &&
+          wallpaperChange.oldValue?.enabled !== wallpaperChange.newValue?.enabled
+        ) {
+          this.loadCurrentSiteFeatures();
+        }
+
         const isRelevant = 
           changes[this.BROWSER_STORAGE_KEY] || 
           changes[SKIP_THEMING_KEY] || 
@@ -1010,8 +1018,10 @@ new (class ExtensionPopup {
         this.currentSiteFeatures.appendChild(skipForceThemingToggle);
       }
 
+      const wallpaperSettings = await getWallpaperSettings();
       const isTransparencyDisabled =
-        this.globalSettings.disableTransparency === true;
+        this.globalSettings.disableTransparency === true &&
+        !wallpaperSettings.enabled;
       const isHoverDisabled = this.globalSettings.disableHover === true;
       const isFooterDisabled = this.globalSettings.disableFooter === true;
       const isDarkReaderDisabled = this.globalSettings.disableDarkReader === true;

@@ -1,0 +1,139 @@
+document.addEventListener("DOMContentLoaded", async () => {
+  const $ = (id) => document.getElementById(id);
+  const toggleButton = $("toggle-wallpaper");
+  const content = $("wallpaper-content");
+  const enabledToggle = $("wallpaper-enabled");
+  const options = $("wallpaper-options");
+  const sourceInputs = [...document.querySelectorAll('[name="wallpaper-source"]')];
+  const resolutionRow = $("wallpaper-resolution-row");
+  const resolutionInputs = [...document.querySelectorAll('[name="wallpaper-resolution"]')];
+  const preview = $("wallpaper-preview");
+  const previewImage = $("wallpaper-preview-image");
+  const placeholder = $("wallpaper-preview-placeholder");
+  const credit = $("wallpaper-credit");
+  const blurSlider = $("wallpaper-blur");
+  const blurValue = $("wallpaper-blur-value");
+  const checkButton = $("wallpaper-check-now");
+
+  let settings = await getWallpaperSettings();
+  let saveTimer = null;
+
+  const isOpen = () => !content.classList.contains("collapsed");
+
+  function save(changes) {
+    settings = { ...settings, ...changes };
+    return browser.storage.local.set({ [WALLPAPER_SETTINGS_KEY]: settings });
+  }
+
+  function link(text, href) {
+    if (!href?.startsWith("https://")) return document.createTextNode(text);
+    const anchor = document.createElement("a");
+    anchor.textContent = text;
+    anchor.href = href;
+    anchor.target = "_blank";
+    anchor.rel = "noreferrer";
+    return anchor;
+  }
+
+  function renderBlur() {
+    blurValue.textContent = `${blurSlider.value}px`;
+    const radius =
+      (Number(blurSlider.value) * preview.clientWidth) / window.screen.width;
+    previewImage.style.filter = radius ? `blur(${radius}px)` : "none";
+    previewImage.style.transform = `scale(${1 + radius / 40})`;
+  }
+
+  function renderCredit(meta) {
+    credit.replaceChildren();
+    if (meta.error) {
+      credit.textContent = `Could not update the wallpaper: ${meta.error}`;
+    } else if (settings.source === "bing" && meta.id) {
+      credit.append(link(meta.copyright || "Bing image of the day", meta.link));
+    } else if (meta.author) {
+      credit.append(
+        "Photo by ",
+        link(meta.author, meta.authorLink),
+        " on ",
+        link("Unsplash", meta.link)
+      );
+    }
+  }
+
+  async function renderImage() {
+    if (!settings.enabled || !isOpen()) return;
+    const { source } = settings;
+    const imageKey = wallpaperImageKey(source);
+    const metaKey = wallpaperMetaKey(source);
+    const data = await browser.storage.local.get([imageKey, metaKey]);
+    if (source !== settings.source) return;
+
+    const meta = data[metaKey] || {};
+    const image = data[imageKey];
+    previewImage.hidden = !image;
+    placeholder.hidden = !!image;
+    placeholder.textContent = meta.error ? "No wallpaper yet" : "Fetching wallpaper…";
+    if (image && previewImage.src !== image) previewImage.src = image;
+    renderCredit(meta);
+    renderBlur();
+  }
+
+  function renderControls() {
+    enabledToggle.checked = settings.enabled;
+    options.hidden = !settings.enabled;
+    sourceInputs.forEach((input) => (input.checked = input.value === settings.source));
+    resolutionInputs.forEach(
+      (input) => (input.checked = input.value === settings.bingResolution)
+    );
+    resolutionRow.hidden = settings.source !== "bing";
+    blurSlider.value = settings.blur;
+    renderImage();
+  }
+
+  toggleButton.addEventListener("click", () => {
+    content.classList.toggle("collapsed");
+    toggleButton.classList.toggle("active", isOpen());
+    renderImage();
+  });
+
+  enabledToggle.addEventListener("change", async () => {
+    await save({ enabled: enabledToggle.checked });
+    renderControls();
+  });
+
+  sourceInputs.forEach((input) =>
+    input.addEventListener("change", async () => {
+      await save({ source: input.value });
+      renderControls();
+    })
+  );
+
+  resolutionInputs.forEach((input) =>
+    input.addEventListener("change", () => save({ bingResolution: input.value }))
+  );
+
+  blurSlider.addEventListener("input", () => {
+    renderBlur();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => save({ blur: Number(blurSlider.value) }), 100);
+  });
+
+  checkButton.addEventListener("click", async () => {
+    checkButton.disabled = true;
+    try {
+      await browser.runtime.sendMessage({ action: "refreshWallpaper" });
+    } catch (error) {}
+    setTimeout(() => (checkButton.disabled = false), 2000);
+  });
+
+  browser.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "local") return;
+    if (
+      changes[wallpaperImageKey(settings.source)] ||
+      changes[wallpaperMetaKey(settings.source)]
+    ) {
+      renderImage();
+    }
+  });
+
+  renderControls();
+});
