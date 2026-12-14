@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zen Internet - Custom Wallpaper</title>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="custom-image.css">
+</head>
+
+<body>
+  <main>
+    <h1>Custom Wallpaper</h1>
+    <label id="drop-zone">
+      <input type="file" id="image-file" accept="image/*">
+      <img id="image-preview" alt="Chosen wallpaper" hidden>
+      <span>Click to choose an image, or drop one here</span>
+    </label>
+    <p id="status" role="status"></p>
+  </main>
+  <script src="../shared/polyfill.js"></script>
+  <script src="../shared/wallpaper.js"></script>
+  <script src="custom-image.js"></script>
+</body>
+
+</html>

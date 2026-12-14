@@ -850,7 +850,7 @@ async function refreshAllTabs() {
 browser.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "local") {
     const wallpaperChange = changes[WALLPAPER_SETTINGS_KEY];
-    if (wallpaperChange) {
+    if (wallpaperChange || changes[wallpaperMetaKey("custom")]) {
       updateWallpaper("missing");
     }
 

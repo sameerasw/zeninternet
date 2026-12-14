@@ -1756,3 +1756,8 @@ input:checked + .slider:before {
     background-color: rgb(255, 255, 255);
   }
 }
+
+#wallpaper-choose[hidden],
+#wallpaper-check-now[hidden] {
+  display: none;
+}

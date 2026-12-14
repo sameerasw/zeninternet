@@ -76,12 +76,13 @@ const zenWallpaper = (() => {
       next = data[WALLPAPER_RENDER_KEY];
     }
     if (next?.source !== source) return;
-    if (shown?.source === source && shown.variant === next.variant) return;
+    const isSameImage = source !== "custom" || shown?.id === next.id;
+    if (shown?.variant === next.variant && isSameImage) return;
 
     const decoded = await decode(next.image);
     bitmap?.close();
     bitmap = decoded;
-    shown = { source, variant: next.variant };
+    shown = { source, variant: next.variant, id: next.id };
   }
 
   async function paint() {

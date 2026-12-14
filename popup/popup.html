@@ -178,8 +178,9 @@
               <div class="wallpaper-row">
                 <span>Source</span>
                 <div class="wallpaper-segments">
-                  <label><input type="radio" name="wallpaper-source" value="unsplash"><span>Daily pick</span></label>
+                  <label><input type="radio" name="wallpaper-source" value="unsplash"><span>Curated</span></label>
                   <label><input type="radio" name="wallpaper-source" value="bing"><span>Bing</span></label>
+                  <label><input type="radio" name="wallpaper-source" value="custom"><span>Custom</span></label>
                 </div>
               </div>
               <div class="wallpaper-row" id="wallpaper-resolution-row">
@@ -208,6 +209,9 @@
                 <span id="wallpaper-tint-value" class="wallpaper-blur-value"></span>
               </div>
 
+              <button id="wallpaper-choose" class="action-button secondary" hidden>
+                <i class="fas fa-image"></i> Choose Image
+              </button>
               <button id="wallpaper-check-now" class="action-button secondary">
                 <i class="fas fa-sync-alt"></i> Check Now
               </button>

@@ -33,7 +33,7 @@ function updateWallpaper(mode = "stale") {
 
 async function refreshWallpaper(mode) {
   const settings = await getWallpaperSettings();
-  if (!settings.enabled) return;
+  if (!settings.enabled || settings.source === "custom") return;
 
   const { source, bingResolution } = settings;
   const metaKey = wallpaperMetaKey(source);

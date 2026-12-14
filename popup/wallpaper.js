@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const blurSlider = $("wallpaper-blur");
   const blurValue = $("wallpaper-blur-value");
   const checkButton = $("wallpaper-check-now");
+  const chooseButton = $("wallpaper-choose");
   const tintSlider = $("wallpaper-tint");
   const tintValue = $("wallpaper-tint-value");
   const tintLayer = $("wallpaper-preview-tint");
@@ -57,6 +58,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       credit.textContent = `Could not update the wallpaper: ${meta.error}`;
     } else if (settings.source === "bing" && meta.id) {
       credit.append(link(meta.copyright || "Bing image of the day", meta.link));
+    } else if (meta.name) {
+      credit.textContent = meta.name;
     } else if (meta.author) {
       credit.append(
         "Photo by ",
@@ -79,7 +82,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const image = data[imageKey];
     previewImage.hidden = !image;
     placeholder.hidden = !!image;
-    placeholder.textContent = meta.error ? "No wallpaper yet" : "Fetching wallpaper…";
+    if (source === "custom") {
+      placeholder.textContent = "No image chosen";
+    } else {
+      placeholder.textContent = meta.error ? "No wallpaper yet" : "Fetching wallpaper…";
+    }
     if (image && previewImage.src !== image) previewImage.src = image;
     renderCredit(meta);
     renderBlur();
@@ -94,6 +101,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       (input) => (input.checked = input.value === settings.bingResolution)
     );
     resolutionRow.hidden = settings.source !== "bing";
+    chooseButton.hidden = settings.source !== "custom";
+    checkButton.hidden = settings.source === "custom";
     blurSlider.value = settings.blur;
     tintSlider.value = settings.tint;
     renderImage();
@@ -141,6 +150,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveSliders();
   });
 
+  chooseButton.addEventListener("click", () => {
+    browser.tabs.create({
+      url: browser.runtime.getURL("popup/custom-image.html"),
+    });
+  });
+
   checkButton.addEventListener("click", async () => {
     checkButton.disabled = true;
     try {
@@ -151,7 +166,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   browser.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
+    const next = changes[WALLPAPER_SETTINGS_KEY]?.newValue;
     if (
+      next &&
+      (next.source !== settings.source || next.enabled !== settings.enabled)
+    ) {
+      settings = { ...settings, ...next };
+      renderControls();
+    } else if (
       changes[wallpaperImageKey(settings.source)] ||
       changes[wallpaperMetaKey(settings.source)]
     ) {
